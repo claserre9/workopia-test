@@ -33,3 +33,4 @@ Thumbs.db
 
 # Claude Code : réglages personnels de chaque développeur
 /.claude/settings.local.json
+/.ai/mcp/mcp.json

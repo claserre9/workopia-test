@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Job;
 use Illuminate\Http\Request;
 
 class JobController extends Controller
@@ -11,18 +12,7 @@ class JobController extends Controller
      */
     public function index()
     {
-        $jobs = [
-            'Web Developer',
-            'Data Scientist',
-            'Product Manager',
-            'UX Designer',
-            'Marketing Specialist',
-            'Sales Representative',
-            'Customer Service Representative',
-            'Software Engineer',
-            'Project Manager',
-            'Graphic Designer',
-        ];
+        $jobs = Job::all();
 
         return view('jobs.index', compact('jobs'));
     }
@@ -46,9 +36,9 @@ class JobController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show(Job $job)
     {
-        //
+        return view('jobs.show', compact('job'));
     }
 
     /**
