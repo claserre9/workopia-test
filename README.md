@@ -1,58 +1,125 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Workopia
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Application web de consultation d’offres d’emploi, construite avec Laravel et Blade. Le projet est en cours de développement.
 
-## About Laravel
+## Fonctionnalités actuelles
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Page d’accueil avec accès aux offres.
+- Liste des offres enregistrées en base de données.
+- Page de détail d’une offre, dont l’affichage se limite actuellement au titre.
+- Formulaire de création d’offre avec titre et description.
+- Composants Blade réutilisables : mise en page, navigation responsive, bannière et pied de page.
+- Données de démonstration générées avec des factories et un seeder.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+L’enregistrement du formulaire n’est pas encore implémenté : la méthode `JobController::store()` est vide. La modification, la suppression, l’authentification et la recherche d’offres ne sont pas encore disponibles.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Stack technique
 
-## Learning Laravel
+| Élément | Version utilisée |
+| --- | --- |
+| PHP | 8.5 |
+| Laravel | 13 |
+| Templates | Blade |
+| Styles | Tailwind CSS 4 |
+| Compilation des assets | Vite 8 |
+| Base de données par défaut | SQLite |
+| Tests | PHPUnit 12 |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Les versions exactes des dépendances sont verrouillées dans `composer.lock` et `package-lock.json`.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Prérequis
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- PHP 8.5 avec les extensions requises par Composer, dont PDO SQLite pour la configuration par défaut.
+- Composer 2.
+- Node.js 24 et npm pour les assets et le lancement de l’environnement de développement.
 
-## Agentic Development
+## Installation locale
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Depuis la racine d’une nouvelle copie du projet :
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate --no-interaction
+touch database/database.sqlite
+php artisan migrate --no-interaction
+npm ci
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+La copie de `.env.example` et la génération de clé servent à la première installation. Si un fichier `.env` est déjà configuré, conserver ses valeurs.
 
-## Contributing
+La configuration fournie utilise SQLite ainsi que la base de données pour les sessions, le cache et les files d’attente. Aucun serveur MySQL ou Redis n’est nécessaire pour ce démarrage.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Pour personnaliser l’application, adapter notamment `APP_NAME`, `APP_URL` et les variables `DB_*` dans `.env`. Ne pas versionner ce fichier.
 
-## Code of Conduct
+### Données de démonstration
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Sur une base fraîchement migrée, exécuter :
 
-## Security Vulnerabilities
+```bash
+php artisan db:seed --no-interaction
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Le seeder crée 10 utilisateurs, dont `test@example.com`, et 50 offres rattachées à ces utilisateurs. Il n’est pas conçu pour être relancé sur les mêmes données : l’adresse de cet utilisateur doit être unique.
 
-## License
+La migration `2026_11_27_191000_add_fiedls_to_job_listing_table.php` vide la table des offres avant de modifier sa structure. Sauvegarder les données si elle doit être appliquée à une base existante.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Lancement en développement
+
+```bash
+composer run dev
+```
+
+Cette commande démarre le serveur PHP, le traitement des files d’attente, le suivi des logs et Vite. Ouvrir l’adresse affichée par le serveur PHP dans le terminal. Arrêter les processus avec `Ctrl+C`.
+
+Pour lancer uniquement le serveur PHP et Vite, utiliser deux terminaux :
+
+```bash
+php artisan serve --no-interaction
+```
+
+```bash
+npm run dev
+```
+
+## Routes de l’application
+
+| Méthode | Chemin | Fonction |
+| --- | --- | --- |
+| GET | `/` | Accueil |
+| GET | `/jobs` | Liste des offres |
+| GET | `/jobs/create` | Formulaire de création |
+| GET | `/jobs/{job}` | Détail d’une offre |
+| POST | `/jobs` | Route prévue pour l’enregistrement, à implémenter |
+
+## Tests et commandes utiles
+
+```bash
+# Exécuter les tests existants
+php artisan test --compact --no-interaction
+
+# Afficher les routes de l’application
+php artisan route:list --except-vendor --no-interaction
+
+# Compiler les assets
+npm run build
+```
+
+Les tests actuels couvrent uniquement une assertion unitaire d’exemple et la réponse HTTP de la page d’accueil. Les parcours de gestion des offres restent à couvrir.
+
+Si les styles ne s’affichent pas ou si le manifeste Vite est introuvable, lancer `npm run dev` pendant le développement ou reconstruire les assets avec `npm run build`.
+
+## Organisation du projet
+
+| Chemin | Rôle |
+| --- | --- |
+| `app/Http/Controllers/` | Contrôleurs de l’accueil et des offres |
+| `app/Models/` | Modèles `Job` et `User` ; les offres utilisent la table `job_listing` |
+| `app/View/Components/` | Classes des composants Blade |
+| `resources/views/` | Pages et vues des composants |
+| `resources/css/` et `resources/js/` | Sources des assets |
+| `routes/web.php` | Routes web |
+| `database/migrations/` | Structure de la base de données |
+| `database/factories/` et `database/seeders/` | Génération des données de démonstration |
+| `tests/` | Tests unitaires et fonctionnels |
